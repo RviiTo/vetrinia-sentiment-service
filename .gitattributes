@@ -1,0 +1,8 @@
+# Force LF line endings everywhere: the Jenkinsfile, scripts and configs run in Linux containers.
+# Without this rule, Git on Windows converts to CRLF and shell scripts break.
+* text=auto eol=lf
+
+# Binary files: no line-ending conversion, no text diff
+*.pkl binary
+*.png binary
+*.jpg binary
