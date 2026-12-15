@@ -1,0 +1,8 @@
+# Runtime dependencies of the service.
+# scikit-learn MUST stay at 1.6.0: it is the version the model was serialized with.
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+scikit-learn==1.6.0
+numpy==2.2.6
+scipy==1.15.3
