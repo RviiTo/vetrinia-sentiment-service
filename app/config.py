@@ -15,4 +15,7 @@ MODEL_CHECKSUM_PATH = Path(
 # Upper bound on review length: protects the service from oversized payloads.
 MAX_REVIEW_LENGTH = int(os.getenv("MAX_REVIEW_LENGTH", "5000"))
 
+# With 3 classes, a prediction with no signal scores ~0.33.
+LOW_CONFIDENCE_THRESHOLD = float(os.getenv("LOW_CONFIDENCE_THRESHOLD", "0.4"))
+
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
