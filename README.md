@@ -1,8 +1,8 @@
-# Vetrinia – Sentiment Analysis Service
+# Vetrinia Sentiment Analysis Service
 
 REST service that serves a sentiment analysis model for English product reviews, with a Jenkins CI/CD pipeline and Prometheus + Grafana monitoring.
 
-> 🚧 Work in progress: this README is completed phase by phase (see the [backlog](docs/backlog.md)).
+Work in progress: this README is updated at the end of each phase (see the [backlog](docs/backlog.md)).
 
 ## Repository structure
 
@@ -30,20 +30,20 @@ REST service that serves a sentiment analysis model for English product reviews,
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Repository setup and backlog | ✅ |
-| 1 | REST service running locally | ✅ |
-| 2 | Prometheus metrics | ⏳ |
-| 3 | Automated tests | ⏳ |
-| 4 | Containerization | ⏳ |
-| 5 | Grafana dashboards | ⏳ |
-| 6 | Jenkins CI/CD pipeline | ⏳ |
-| 7 | Final documentation | ⏳ |
+| 0 | Repository setup and backlog | Done |
+| 1 | REST service running locally | Done |
+| 2 | Prometheus metrics | Done |
+| 3 | Automated tests | To do |
+| 4 | Containerization | To do |
+| 5 | Grafana dashboards | To do |
+| 6 | Jenkins CI/CD pipeline | To do |
+| 7 | Final documentation | To do |
 
 ## Running locally (without Docker)
 
 Requirements: **Python 3.12** (also the version used in the Docker image).
 
-> ⚠️ Python 3.14 is not supported: the model was serialized with `scikit-learn==1.6.0`, which (like the pinned numpy and scipy) has no prebuilt wheels for 3.14. If you have a newer Python installed, install 3.12 alongside it (Python Install Manager: `py install 3.12`; Scoop: `scoop bucket add versions && scoop install versions/python312`) and create the venv with that interpreter.
+> **Note:** Python 3.14 is not supported: the model was serialized with `scikit-learn==1.6.0`, which (like the pinned numpy and scipy) has no prebuilt wheels for 3.14. If you have a newer Python installed, install 3.12 alongside it (Python Install Manager: `py install 3.12`; Scoop: `scoop bucket add versions && scoop install versions/python312`) and create the venv with that interpreter.
 
 ```bash
 py -3.12 -m venv .venv            # Windows with Python Install Manager
@@ -85,8 +85,28 @@ Invalid input (missing field, empty review, wrong type, extra fields, text longe
 {"status": "ok", "model_loaded": true}
 ```
 
+### `GET /metrics`
+
+Exposes the service metrics in the Prometheus text format.
+
+| Metric | Type | Labels | Purpose |
+|---|---|---|---|
+| `http_request_duration_seconds` | Histogram | `method`, `endpoint` | Response time (p50/p95 in Grafana) |
+| `http_requests_total` | Counter | `method`, `endpoint`, `status_code` | Successful vs failed requests, error rate |
+| `prediction_errors_total` | Counter | `type` (`validation`, `model`) | Invalid input vs inference failures |
+| `predictions_total` | Counter | `sentiment` | Distribution of predicted sentiments |
+| `prediction_confidence` | Histogram | | Confidence of the predicted class |
+| `predictions_low_confidence_total` | Counter | | Predictions below `LOW_CONFIDENCE_THRESHOLD` (default `0.4`) |
+| `model_loaded` | Gauge | | `1` when the model is loaded |
+| `process_cpu_seconds_total`, `process_resident_memory_bytes` | Counter / Gauge | | CPU and memory usage (Linux/Docker only) |
+
+Notes:
+- `/metrics` itself is excluded from the HTTP metrics, so Prometheus scrapes do not skew latency and request counts.
+- Unknown paths are grouped under `endpoint="unmatched"` to keep label cardinality bounded.
+- Process metrics are collected by `prometheus_client` from `/proc`, so they appear only on Linux (in the Docker container), not when the service runs natively on Windows.
+
 ## Conventions
 
 - **Branches:** `main` is always releasable; new work goes on `feature/<name>` and is merged through Pull Requests.
-- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) – `feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`.
 - **Secrets:** never in the code or the Jenkinsfile. Locally use `.env` (see `.env.example`); in the pipeline use Jenkins credentials.
