@@ -34,16 +34,16 @@ Work in progress: this README is updated at the end of each phase (see the [back
 | 1 | REST service running locally | Done |
 | 2 | Prometheus metrics | Done |
 | 3 | Automated tests | Done |
-| 4 | Containerization | To do |
+| 4 | Containerization | Done |
 | 5 | Grafana dashboards | To do |
 | 6 | Jenkins CI/CD pipeline | To do |
 | 7 | Final documentation | To do |
 
 ## Running locally (without Docker)
 
-Requirements: **Python 3.12** (also the version used in the Docker image).
+Requires Python 3.12, the same version used in the Docker image.
 
-> **Note:** Python 3.14 is not supported: the model was serialized with `scikit-learn==1.6.0`, which (like the pinned numpy and scipy) has no prebuilt wheels for 3.14. If you have a newer Python installed, install 3.12 alongside it (Python Install Manager: `py install 3.12`; Scoop: `scoop bucket add versions && scoop install versions/python312`) and create the venv with that interpreter.
+Python 3.14 does not work: the model was saved with `scikit-learn==1.6.0`, and that version (like the pinned numpy and scipy) has no wheels for 3.14. Install 3.12 next to it (`py install 3.12`, or with Scoop `scoop install versions/python312`) and create the venv with it.
 
 ```bash
 py -3.12 -m venv .venv            # Windows with Python Install Manager
@@ -57,7 +57,7 @@ uvicorn app.main:app --reload
 
 The service listens on `http://localhost:8000`. Interactive API docs (Swagger UI) are available at `http://localhost:8000/docs`.
 
-On startup the service verifies the model's SHA256 (`model/sentiment_analysis_model.pkl.sha256`) **before** unpickling it: if the file has been tampered with, the service refuses to start.
+On startup the service checks the model against `model/sentiment_analysis_model.pkl.sha256` before unpickling it, and refuses to start if they don't match.
 
 ## API
 
@@ -100,10 +100,34 @@ Exposes the service metrics in the Prometheus text format.
 | `model_loaded` | Gauge | | `1` when the model is loaded |
 | `process_cpu_seconds_total`, `process_resident_memory_bytes` | Counter / Gauge | | CPU and memory usage (Linux/Docker only) |
 
-Notes:
-- `/metrics` itself is excluded from the HTTP metrics, so Prometheus scrapes do not skew latency and request counts.
-- Unknown paths are grouped under `endpoint="unmatched"` to keep label cardinality bounded.
-- Process metrics are collected by `prometheus_client` from `/proc`, so they appear only on Linux (in the Docker container), not when the service runs natively on Windows.
+Requests to `/metrics` are not counted in the HTTP metrics, and unknown paths are grouped under `endpoint="unmatched"`. Process metrics are read from `/proc`, so they only show up on Linux (in the container), not on Windows.
+
+## Running with Docker
+
+Requires Docker with the Compose plugin (Docker Desktop with WSL 2 on Windows).
+
+```bash
+cp .env.example .env          # optional: change ports and Grafana credentials
+docker compose up -d --build
+docker compose ps             # api should be "healthy"
+```
+
+| Service | URL | Notes |
+|---|---|---|
+| API | http://localhost:8000/docs | Swagger UI |
+| Prometheus | http://localhost:9090/targets | `sentiment-api` target should be UP |
+| Grafana | http://localhost:3000 | credentials from `.env`, `admin` / `admin` without one |
+
+Stop with `docker compose down`; `docker compose down -v` also deletes the Prometheus and Grafana data.
+
+Grafana stores the admin password in its volume the first time it starts, so changing `.env` afterwards has no effect until you run `docker compose down -v`.
+
+The `Dockerfile` has two targets. `runtime` (the default) runs the service as a non-root user, with one uvicorn worker because `prometheus_client` keeps metrics per process. `test` adds the test dependencies and runs pytest; the CI pipeline uses it:
+
+```bash
+docker build --target test -t vetrinia-sentiment-api:test .
+docker run --rm vetrinia-sentiment-api:test
+```
 
 ## Tests
 
@@ -122,6 +146,6 @@ The reference reviews in `tests/helpers.py` are classified by the model with con
 
 ## Conventions
 
-- **Branches:** `main` is always releasable; new work goes on `feature/<name>` and is merged through Pull Requests.
-- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`.
-- **Secrets:** never in the code or the Jenkinsfile. Locally use `.env` (see `.env.example`); in the pipeline use Jenkins credentials.
+- Branches: `main` is always releasable; work happens on `feature/<name>` and is merged through Pull Requests.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`).
+- No secrets in the code or in the Jenkinsfile: `.env` locally (see `.env.example`), Jenkins credentials in the pipeline.
