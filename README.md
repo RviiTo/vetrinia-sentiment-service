@@ -33,7 +33,7 @@ Work in progress: this README is updated at the end of each phase (see the [back
 | 0 | Repository setup and backlog | Done |
 | 1 | REST service running locally | Done |
 | 2 | Prometheus metrics | Done |
-| 3 | Automated tests | To do |
+| 3 | Automated tests | Done |
 | 4 | Containerization | To do |
 | 5 | Grafana dashboards | To do |
 | 6 | Jenkins CI/CD pipeline | To do |
@@ -104,6 +104,21 @@ Notes:
 - `/metrics` itself is excluded from the HTTP metrics, so Prometheus scrapes do not skew latency and request counts.
 - Unknown paths are grouped under `endpoint="unmatched"` to keep label cardinality bounded.
 - Process metrics are collected by `prometheus_client` from `/proc`, so they appear only on Linux (in the Docker container), not when the service runs natively on Windows.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest                                   # whole suite
+pytest tests/unit                        # unit tests only
+pytest -m integration                    # integration tests only
+pytest --junitxml=reports/junit.xml      # JUnit report (used by Jenkins)
+```
+
+Unit tests (`tests/unit`) cover input validation, model checksum verification and predictions.
+Integration tests (`tests/integration`) call `/health`, `/predict` and `/metrics` with the real model loaded and check response formats, error handling (422 and 500) and metric updates.
+
+The reference reviews in `tests/helpers.py` are classified by the model with confidence above 0.75, so the tests do not break on small confidence changes.
 
 ## Conventions
 
