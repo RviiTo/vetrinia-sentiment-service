@@ -35,7 +35,7 @@ Work in progress: this README is updated at the end of each phase (see the [back
 | 2 | Prometheus metrics | Done |
 | 3 | Automated tests | Done |
 | 4 | Containerization | Done |
-| 5 | Grafana dashboards | To do |
+| 5 | Grafana dashboards | Done |
 | 6 | Jenkins CI/CD pipeline | To do |
 | 7 | Final documentation | To do |
 
@@ -128,6 +128,26 @@ The `Dockerfile` has two targets. `runtime` (the default) runs the service as a 
 docker build --target test -t vetrinia-sentiment-api:test .
 docker run --rm vetrinia-sentiment-api:test
 ```
+
+## Monitoring
+
+Grafana is provisioned from `monitoring/grafana`: the Prometheus datasource and the "Sentiment Service" dashboard (folder Vetrinia) are loaded at startup, so there is nothing to configure by hand. The dashboard is read-only in the UI; to change it, edit `monitoring/grafana/dashboards/sentiment-service.json` and restart Grafana.
+
+To fill the dashboard with some data:
+
+```bash
+python scripts/generate_traffic.py --seconds 120
+```
+
+The script sends a mix of reviews, about 10% of them invalid, to `/predict`. Invalid input shows up in the prediction errors panel, not in the server errors indicator: a 422 is the client's mistake, not a service problem.
+
+The top row shows service status, share of server errors on `/predict`, p95 latency and share of low-confidence predictions over the last 5 minutes, colored green, yellow or red by threshold. Below are latency percentiles, requests per second by status code, prediction errors by type, predictions by sentiment, CPU and memory.
+
+| Panel | Yellow | Red |
+|---|---|---|
+| Server errors on `/predict` (5xx) | 0.5% | 2% |
+| p95 latency | 250 ms | 500 ms |
+| Low-confidence predictions | 20% | 40% |
 
 ## Tests
 
