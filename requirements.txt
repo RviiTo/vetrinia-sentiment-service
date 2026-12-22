@@ -1,6 +1,6 @@
 # Runtime dependencies of the service.
 # scikit-learn MUST stay at 1.6.0: it is the version the model was serialized with.
-fastapi==0.115.12
+fastapi==0.168.4
 uvicorn[standard]==0.34.2
 pydantic==2.11.4
 prometheus-client==0.21.1
