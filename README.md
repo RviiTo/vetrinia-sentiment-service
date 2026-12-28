@@ -36,7 +36,7 @@ Work in progress: this README is updated at the end of each phase (see the [back
 | 3 | Automated tests | Done |
 | 4 | Containerization | Done |
 | 5 | Grafana dashboards | Done |
-| 6 | Jenkins CI/CD pipeline | To do |
+| 6 | Jenkins CI/CD pipeline | Done |
 | 7 | Final documentation | To do |
 
 ## Running locally (without Docker)
@@ -148,6 +148,39 @@ The top row shows service status, share of server errors on `/predict`, p95 late
 | Server errors on `/predict` (5xx) | 0.5% | 2% |
 | p95 latency | 250 ms | 500 ms |
 | Low-confidence predictions | 20% | 40% |
+
+## CI/CD with Jenkins
+
+The `Jenkinsfile` runs on every new commit on `main`:
+
+1. Checkout
+2. Model checksum check (`sha256sum -c`)
+3. Build of the `test` and `runtime` images
+4. Tests in the test image, with the JUnit report published in Jenkins
+5. Security scan with `pip-audit` (the test image contains all runtime dependencies)
+6. Deploy: the new image is tagged `latest` and the `api` container is recreated
+7. Smoke test: wait until the container is healthy, then run `scripts/smoke_test.py` inside it
+
+Any failing stage stops the pipeline, so a build is deployed only if tests and scan pass. Every finished build sends a message to Discord.
+
+Jenkins runs in a container and talks to the host's Docker daemon through the mounted socket. A local Jenkins can't receive GitHub webhooks, so the job polls the repository every 2 minutes. Only the `api` container is redeployed; Prometheus and Grafana are started once from the host and keep scraping the new container because it belongs to the same Compose project.
+
+### Setup
+
+1. Start the monitoring stack from the repository root: `docker compose up -d`.
+2. Start Jenkins:
+
+   ```bash
+   docker compose -f jenkins/docker-compose.yml up -d --build
+   docker compose -f jenkins/docker-compose.yml exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+   ```
+
+3. Open http://localhost:8080 and paste the password. Choose "Select plugins to install", then "None": the plugins in `jenkins/plugins.txt` are already installed. Create the admin user and keep `http://localhost:8080/` as Jenkins URL.
+4. In Discord, create a webhook (Server settings > Integrations > Webhooks) and copy its URL. In Jenkins, add it under Manage Jenkins > Credentials > System > Global credentials as kind "Secret text" with ID `discord-webhook`.
+5. Create a Pipeline job (New Item > Pipeline) with "Pipeline script from SCM": Git, repository `https://github.com/RviiTo/vetrinia-sentiment-service.git`, branch `*/main`, script path `Jenkinsfile`.
+6. Run the first build by hand ("Build Now"). From then on the job polls GitHub on its own.
+
+The Jenkins container runs as root because the mounted Docker socket is owned by root. Whoever can use that socket controls Docker on the host anyway, so this setup is for local use only.
 
 ## Tests
 

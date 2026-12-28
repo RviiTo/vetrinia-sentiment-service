@@ -1,0 +1,6 @@
+git
+workflow-aggregator
+credentials-binding
+junit
+timestamper
+pipeline-graph-view

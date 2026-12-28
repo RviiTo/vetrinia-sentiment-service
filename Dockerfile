@@ -11,7 +11,7 @@ RUN useradd --create-home --uid 10001 appuser
 
 # Install dependencies before copying the code to keep this layer cached.
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --upgrade pip==26.3.1 && pip install -r requirements.txt
 
 COPY app/ app/
 COPY model/ model/
