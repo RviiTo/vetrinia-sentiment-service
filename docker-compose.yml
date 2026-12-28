@@ -1,3 +1,5 @@
+name: vetrinia-sentiment-service
+
 services:
   api:
     build:
