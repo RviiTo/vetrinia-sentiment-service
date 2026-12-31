@@ -32,8 +32,8 @@ def read_expected_checksum(checksum_path: Path) -> str:
 def verify_checksum(model_path: Path, checksum_path: Path) -> None:
     """Raise ModelIntegrityError if the model does not match its checksum.
 
-    Must be called BEFORE pickle.load: unpickling can execute arbitrary code,
-    so we only ever load the exact file we expect.
+    Call it before pickle.load: unpickling can run arbitrary code, so only
+    the expected file may be loaded.
     """
     expected = read_expected_checksum(checksum_path)
     actual = compute_sha256(model_path)

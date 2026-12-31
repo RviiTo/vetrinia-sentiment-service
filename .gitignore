@@ -1,4 +1,4 @@
-# --- Python ---
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -6,12 +6,12 @@ __pycache__/
 build/
 dist/
 
-# --- Virtual environments ---
+# Virtual environments
 .venv/
 venv/
 env/
 
-# --- Tests and coverage ---
+# Tests and coverage
 .pytest_cache/
 .coverage
 .coverage.*
@@ -20,7 +20,7 @@ coverage.xml
 junit*.xml
 reports/
 
-# --- Secrets and local configuration (NEVER commit) ---
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
@@ -28,12 +28,12 @@ reports/
 *.key
 secrets/
 
-# --- Docker / monitoring runtime data ---
+# Docker / monitoring runtime data
 grafana-data/
 prometheus-data/
 jenkins_home/
 
-# --- IDE / OS ---
+# IDE / OS
 .vscode/
 .idea/
 *.swp
@@ -41,7 +41,7 @@ jenkins_home/
 Thumbs.db
 desktop.ini
 
-# --- Logs and temporary files ---
+# Logs and temporary files
 *.log
 *.tmp
 tmp/

@@ -4,8 +4,8 @@ services:
   jenkins:
     build: .
     image: vetrinia-jenkins:latest
-    # Root is needed to use the Docker socket on Docker Desktop. Access to the socket
-    # already means full control of Docker, so this is a local lab setup, not production.
+    # The mounted Docker socket belongs to root. Access to it already means full
+    # control of Docker on the host, so this setup is for local use only.
     user: root
     ports:
       - "8080:8080"

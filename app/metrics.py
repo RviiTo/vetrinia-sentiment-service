@@ -53,7 +53,7 @@ LOW_CONFIDENCE_PREDICTIONS = Counter(
 
 MODEL_LOADED = Gauge("model_loaded", "1 if the model is loaded, 0 otherwise.")
 
-# Initialise the error series at 0, otherwise they don't exist until the first error.
+# Initialize the error series at 0, otherwise they don't exist until the first error.
 for error_type in ("validation", "model"):
     PREDICTION_ERRORS.labels(type=error_type)
 
