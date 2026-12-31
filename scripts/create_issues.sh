@@ -2,7 +2,7 @@
 # Create the backlog labels and Issues on GitHub.
 # Requirements: GitHub CLI installed and authenticated (`gh auth login`).
 # Run from the repository root (on Windows: from Git Bash).
-# WARNING: not idempotent – running it twice creates duplicate Issues.
+# Not idempotent: running it twice creates duplicate Issues.
 set -euo pipefail
 
 echo "Creating labels..."
